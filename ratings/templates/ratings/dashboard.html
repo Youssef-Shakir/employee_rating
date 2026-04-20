@@ -1,0 +1,129 @@
+{% extends "ratings/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if no_branch %}
+<div class="alert alert-warning">
+  You are not assigned as a supervisor to any branch. Please contact an administrator.
+</div>
+{% elif is_admin %}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-bg-primary">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ total_branches }}</div>
+        <div>Branches</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-success">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ total_employees }}</div>
+        <div>Active Employees</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-info">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ total_ratings }}</div>
+        <div>Total Ratings</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h5>Recent Ratings</h5>
+<div class="table-responsive">
+  <table class="table table-hover table-sm bg-white rounded shadow-sm">
+    <thead class="table-dark"><tr>
+      <th>Employee</th><th>Branch</th><th>Score</th><th>Supervisor</th><th>Date</th>
+    </tr></thead>
+    <tbody>
+    {% for r in recent_ratings %}
+    <tr>
+      <td><a href="{% url 'employee-detail' r.employee.pk %}">{{ r.employee }}</a></td>
+      <td>{{ r.employee.branch }}</td>
+      <td class="score-{{ r.score }} fw-bold">{{ r.score }}/5</td>
+      <td>{{ r.supervisor.get_full_name|default:r.supervisor.username }}</td>
+      <td>{{ r.date }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No ratings yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+
+<div class="d-flex justify-content-between align-items-start mb-2">
+  <div>
+    <h2 class="mb-0">{{ branch.name }}</h2>
+    <p class="text-muted">Your branch — {{ today }}</p>
+  </div>
+  <a href="{% url 'daily-rating' %}" class="btn btn-primary">
+    Rate All Employees Today
+  </a>
+</div>
+
+<div class="table-responsive mb-5">
+  <table class="table table-hover bg-white rounded shadow-sm">
+    <thead class="table-dark"><tr>
+      <th>Employee</th><th>Position</th><th>Avg Score</th><th>Ratings</th><th>Action</th>
+    </tr></thead>
+    <tbody>
+    {% for emp in employees %}
+    <tr>
+      <td><a href="{% url 'employee-detail' emp.pk %}">{{ emp }}</a></td>
+      <td>{{ emp.position|default:"—" }}</td>
+      <td>
+        {% if emp.avg_score %}
+        <span class="score-{{ emp.avg_score|floatformat:"0" }} fw-bold">
+          {{ emp.avg_score|floatformat:1 }}/5
+        </span>
+        {% else %}—{% endif %}
+      </td>
+      <td>{{ emp.rating_count }}</td>
+      <td>
+        {% if emp.id in rated_today %}
+        <span class="badge bg-success">Rated today</span>
+        <a href="{% url 'rate-employee' emp.pk %}" class="btn btn-sm btn-outline-secondary ms-1">Edit</a>
+        {% else %}
+        <a href="{% url 'rate-employee' emp.pk %}" class="btn btn-sm btn-primary">Rate</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No active employees in your branch.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5>Recent Ratings in Branch</h5>
+<div class="table-responsive">
+  <table class="table table-sm bg-white rounded shadow-sm">
+    <thead class="table-light"><tr>
+      <th>Employee</th><th>Score</th><th>Supervisor</th><th>Date</th><th>Notes</th>
+    </tr></thead>
+    <tbody>
+    {% for r in recent_ratings %}
+    <tr>
+      <td>{{ r.employee }}</td>
+      <td class="score-{{ r.score }} fw-bold">{{ r.score }}/5</td>
+      <td>{{ r.supervisor.get_full_name|default:r.supervisor.username }}</td>
+      <td>{{ r.date }}</td>
+      <td class="text-muted small">{{ r.notes|truncatechars:60 }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No ratings yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

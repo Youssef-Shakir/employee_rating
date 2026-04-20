@@ -1,0 +1,106 @@
+{% extends "ratings/base.html" %}
+{% block title %}Employee Report{% endblock %}
+{% block content %}
+
+<h2 class="mb-1">Employee Report</h2>
+<p class="text-muted mb-4">Aggregate scores and behaviour counts per employee</p>
+
+{# ── Filter card ── #}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">{{ form.date_from.label }}</label>
+        {{ form.date_from }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">{{ form.date_to.label }}</label>
+        {{ form.date_to }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Branch</label>
+        {{ form.branch }}
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Apply</button>
+        <a href="{% url 'report-employees' %}" class="btn btn-outline-secondary w-100">Reset</a>
+      </div>
+      {% if form.non_field_errors %}
+      <div class="col-12">
+        <div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+{# ── Results ── #}
+{% if not applied %}
+<div class="text-muted text-center py-5">Set filters above and click <strong>Apply</strong> to generate the report.</div>
+{% elif not employees %}
+<div class="alert alert-info">No employees found for the selected filters.</div>
+{% else %}
+
+{# Summary bar #}
+{% with total=employees|length %}
+<div class="d-flex gap-3 mb-3 flex-wrap">
+  <span class="badge bg-secondary fs-6">{{ total }} employee{{ total|pluralize }}</span>
+</div>
+{% endwith %}
+
+<div class="table-responsive">
+  <table class="table table-hover table-bordered align-middle bg-white shadow-sm">
+    <thead class="table-dark">
+      <tr>
+        <th>Employee</th>
+        <th>Branch</th>
+        <th>Avg Score</th>
+        <th>Total Ratings</th>
+        <th class="text-center" title="Late count">🕐 Late</th>
+        <th class="text-center" title="Absent count">🚫 Absent</th>
+        <th class="text-center" title="Good performance count">✅ Good Perf.</th>
+        <th class="text-center" title="Complaint count">⚠️ Complaint</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for emp in employees %}
+    <tr>
+      <td>
+        <a href="{% url 'employee-detail' emp.pk %}" class="fw-semibold text-decoration-none">
+          {{ emp }}
+        </a>
+        {% if emp.position %}<br><small class="text-muted">{{ emp.position }}</small>{% endif %}
+      </td>
+      <td>{{ emp.branch }}</td>
+      <td>
+        {% if emp.avg_score %}
+        <span class="fw-bold score-{{ emp.avg_score|floatformat:'0' }}">
+          {{ emp.avg_score|floatformat:2 }}
+        </span>
+        <div class="progress mt-1" style="height:5px;width:80px">
+          <div class="progress-bar bg-success" style="width:{% widthratio emp.avg_score 5 100 %}%"></div>
+        </div>
+        {% else %}
+        <span class="text-muted">—</span>
+        {% endif %}
+      </td>
+      <td class="text-center">{{ emp.total_ratings }}</td>
+      <td class="text-center">
+        {% if emp.late_count %}<span class="badge bg-warning text-dark">{{ emp.late_count }}</span>{% else %}0{% endif %}
+      </td>
+      <td class="text-center">
+        {% if emp.absent_count %}<span class="badge bg-danger">{{ emp.absent_count }}</span>{% else %}0{% endif %}
+      </td>
+      <td class="text-center">
+        {% if emp.good_performance_count %}<span class="badge bg-success">{{ emp.good_performance_count }}</span>{% else %}0{% endif %}
+      </td>
+      <td class="text-center">
+        {% if emp.complaint_count %}<span class="badge bg-dark">{{ emp.complaint_count }}</span>{% else %}0{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

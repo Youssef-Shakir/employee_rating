@@ -1,0 +1,55 @@
+{% extends "ratings/base.html" %}
+{% block title %}Supervisors{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Supervisors</h2>
+  <span class="text-muted">{{ today }}</span>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover bg-white rounded shadow-sm align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Name</th>
+        <th>Username</th>
+        <th>Branch</th>
+        <th>Avg Score</th>
+        <th>Total Ratings</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for sup in supervisors %}
+    <tr>
+      <td class="fw-semibold">{{ sup.get_full_name|default:sup.username }}</td>
+      <td class="text-muted">{{ sup.username }}</td>
+      <td>{{ sup.supervised_branch.name }}</td>
+      <td>
+        {% if sup.avg_score %}
+        <span class="fw-bold score-{{ sup.avg_score|floatformat:'0' }}">
+          {{ sup.avg_score|floatformat:2 }}/5
+        </span>
+        {% else %}<span class="text-muted">—</span>{% endif %}
+      </td>
+      <td>{{ sup.total_ratings }}</td>
+      <td>
+        <a href="{% url 'rate-supervisor' sup.pk %}" class="btn btn-sm btn-primary">
+          {% if sup.pk in rated_today %}Update Rating{% else %}Rate{% endif %}
+        </a>
+        {% if sup.pk in rated_today %}
+        <span class="badge bg-success ms-1">Rated today</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="6" class="text-muted text-center py-4">
+        No supervisors found. <a href="{% url 'user-create' %}">Create one</a>.
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

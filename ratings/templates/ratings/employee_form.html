@@ -1,0 +1,32 @@
+{% extends "ratings/base.html" %}
+{% block title %}{% if object %}Edit Employee{% else %}New Employee{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h2>{% if object %}Edit: {{ object }}{% else %}New Employee{% endif %}</h2>
+    <div class="card shadow-sm mt-3">
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3 {% if field.field.widget.input_type == 'checkbox' %}form-check{% endif %}">
+            {% if field.field.widget.input_type != 'checkbox' %}
+            <label class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% else %}
+            {{ field }}
+            <label class="form-check-label">{{ field.label }}</label>
+            {% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'employee-list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

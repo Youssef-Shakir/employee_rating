@@ -1,0 +1,37 @@
+{% extends "ratings/base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Employees</h2>
+  {% if user.is_staff %}
+  <a href="{% url 'employee-create' %}" class="btn btn-primary">+ New Employee</a>
+  {% endif %}
+</div>
+<div class="table-responsive">
+  <table class="table table-hover bg-white rounded shadow-sm">
+    <thead class="table-dark"><tr>
+      <th>Name</th><th>Email</th><th>Branch</th><th>Position</th><th>Hired</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+    {% for emp in employees %}
+    <tr>
+      <td><a href="{% url 'employee-detail' emp.pk %}">{{ emp }}</a></td>
+      <td>{{ emp.email }}</td>
+      <td>{{ emp.branch }}</td>
+      <td>{{ emp.position|default:"—" }}</td>
+      <td>{{ emp.hired_date }}</td>
+      <td>
+        <a href="{% url 'rate-employee' emp.pk %}" class="btn btn-sm btn-primary">Rate</a>
+        <a href="{% url 'employee-update' emp.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+        {% if user.is_staff %}
+        <a href="{% url 'employee-delete' emp.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="text-muted">No employees found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

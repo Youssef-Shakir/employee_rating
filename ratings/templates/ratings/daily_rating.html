@@ -1,0 +1,104 @@
+{% extends "ratings/base.html" %}
+{% block title %}Daily Ratings — {{ branch.name }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-0">Daily Ratings</h2>
+    <p class="text-muted mb-0">{{ branch.name }} &mdash; {{ today }}</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+{% if already_rated %}
+<div class="alert alert-info">
+  <strong>{{ already_rated|length }}</strong> employee(s) already rated today — their current values are pre-filled. Submitting will update them.
+</div>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle bg-white shadow-sm">
+      <thead class="table-dark">
+        <tr>
+          <th style="min-width:160px">Employee</th>
+          <th style="min-width:100px">Score</th>
+          <th class="text-center">Late</th>
+          <th class="text-center">Absent</th>
+          <th class="text-center">Good Performance</th>
+          <th class="text-center">Complaint</th>
+          <th style="min-width:200px">Notes</th>
+          <th class="text-center">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for employee, form in forms_list %}
+        <tr {% if employee.id in already_rated %}class="table-warning"{% endif %}>
+          <td>
+            <div class="fw-semibold">{{ employee }}</div>
+            <small class="text-muted">{{ employee.position|default:"" }}</small>
+            {# hidden fields — render any hidden inputs Django might need #}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+          </td>
+
+          {# Score #}
+          <td>{{ form.score }}</td>
+
+          {# Checkboxes #}
+          <td class="text-center">
+            <div class="form-check d-flex justify-content-center">
+              {{ form.late }}
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="form-check d-flex justify-content-center">
+              {{ form.absent }}
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="form-check d-flex justify-content-center">
+              {{ form.good_performance }}
+            </div>
+          </td>
+          <td class="text-center">
+            <div class="form-check d-flex justify-content-center">
+              {{ form.complaint }}
+            </div>
+          </td>
+
+          {# Notes #}
+          <td>
+            {{ form.notes }}
+            {% for error in form.non_field_errors %}
+            <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+            {% for field in form.visible_fields %}
+              {% for error in field.errors %}
+              <div class="text-danger small">{{ field.label }}: {{ error }}</div>
+              {% endfor %}
+            {% endfor %}
+          </td>
+
+          {# Status badge #}
+          <td class="text-center">
+            {% if employee.id in already_rated %}
+            <span class="badge bg-warning text-dark">Update</span>
+            {% else %}
+            <span class="badge bg-secondary">New</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-muted text-center">No active employees in your branch.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary btn-lg">Save All Ratings</button>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+  </div>
+</form>
+{% endblock %}

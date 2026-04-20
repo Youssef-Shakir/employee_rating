@@ -1,0 +1,62 @@
+{% extends "ratings/base.html" %}
+{% block title %}Populate Database{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-1">Populate Database</h2>
+    <p class="text-muted mb-4">
+      Generates sample branches, supervisor accounts, employees, and ratings so you
+      can explore the system without entering data manually.
+    </p>
+
+    {% if done %}
+
+    <div class="alert alert-success">Sample data created successfully.</div>
+    <div class="card shadow-sm mb-4">
+      <div class="card-header fw-semibold">Output</div>
+      <div class="card-body">
+        <pre class="mb-0" style="font-size:.85rem;white-space:pre-wrap">{{ output }}</pre>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+      <a href="{% url 'populate-db' %}" class="btn btn-outline-secondary">Run Again</a>
+    </div>
+
+    {% else %}
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Days of history to generate</label>
+            <input type="number" name="days" value="30" min="1" max="365"
+                   class="form-control" style="max-width:120px">
+            <div class="form-text">Ratings will be created for each of the past N days.</div>
+          </div>
+
+          <div class="mb-4 p-3 border border-danger rounded">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="clear" value="1" id="clearCheck">
+              <label class="form-check-label text-danger fw-semibold" for="clearCheck">
+                Clear existing data before populating
+              </label>
+            </div>
+            <div class="form-text text-danger mt-1">
+              This deletes all ratings, employees, branches, and non-admin users. Cannot be undone.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Run Population</button>
+          <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+      </div>
+    </div>
+
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

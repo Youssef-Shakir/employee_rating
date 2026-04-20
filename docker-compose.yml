@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-employee_rating}
+      POSTGRES_USER: ${POSTGRES_USER:-rating_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rating_pass}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rating_user} -d ${POSTGRES_DB:-employee_rating}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app          # live-reload during development
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db  # always point to the service, not localhost
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:        # named volume — data survives container restarts/rebuilds

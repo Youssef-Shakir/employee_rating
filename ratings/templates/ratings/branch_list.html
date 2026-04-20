@@ -1,0 +1,36 @@
+{% extends "ratings/base.html" %}
+{% block title %}Branches{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Branches</h2>
+  {% if user.is_staff %}
+  <a href="{% url 'branch-create' %}" class="btn btn-primary">+ New Branch</a>
+  {% endif %}
+</div>
+<div class="table-responsive">
+  <table class="table table-hover bg-white rounded shadow-sm">
+    <thead class="table-dark"><tr>
+      <th>Name</th><th>Location</th><th>Supervisor</th><th>Employees</th>
+      {% if user.is_staff %}<th>Actions</th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for branch in branches %}
+    <tr>
+      <td class="fw-semibold">{{ branch.name }}</td>
+      <td>{{ branch.location|default:"—" }}</td>
+      <td>{{ branch.supervisor.get_full_name|default:branch.supervisor.username|default:"—" }}</td>
+      <td>{{ branch.employee_count }}</td>
+      {% if user.is_staff %}
+      <td>
+        <a href="{% url 'branch-update' branch.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+        <a href="{% url 'branch-delete' branch.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+      </td>
+      {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No branches found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
